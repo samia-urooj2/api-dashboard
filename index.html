@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOVA DASH · modern API dashboard</title>
+  <!-- Font Awesome 6 (free) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #f0f4fa 0%, #e6ecf6 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      animation: bgFade 2.2s ease-out;
+    }
+
+    @keyframes bgFade {
+      0% { opacity: 0; backdrop-filter: blur(6px); }
+      100% { opacity: 1; backdrop-filter: blur(0); }
+    }
+
+    /* main dashboard card — glassmorphic + floating */
+    .dashboard {
+      max-width: 1300px;
+      width: 100%;
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border-radius: 2.5rem;
+      padding: 2rem 2.2rem;
+      box-shadow: 0 30px 60px rgba(0,10,30,0.12), 0 10px 30px rgba(0,0,0,0.05), inset 0 1px 2px rgba(255,255,255,0.6);
+      border: 1px solid rgba(255,255,255,0.5);
+      animation: floatIn 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+
+    .dashboard:hover {
+      box-shadow: 0 40px 70px rgba(28, 45, 85, 0.15);
+    }
+
+    @keyframes floatIn {
+      0% { opacity: 0; transform: scale(0.96) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* header area */
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .logo-icon {
+      font-size: 2.2rem;
+      color: #1f2b48;
+      filter: drop-shadow(0 6px 10px rgba(58, 80, 130, 0.2));
+      animation: rotatePulse 3s infinite ease-in-out;
+    }
+
+    @keyframes rotatePulse {
+      0% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.08) rotate(4deg); filter: drop-shadow(0 8px 16px #3d5a9b44); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .logo-text h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #17212f, #2e3b55);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-text span {
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: #4a5b7a;
+      background: rgba(255,255,255,0.4);
+      padding: 0.2rem 0.8rem;
+      border-radius: 40px;
+      margin-left: 0.3rem;
+      border: 0.5px solid rgba(255,255,255,0.8);
+    }
+
+    .api-badge {
+      background: rgba(30, 50, 90, 0.1);
+      padding: 0.45rem 1.4rem;
+      border-radius: 60px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #1f2b48;
+      border: 1px solid rgba(55, 80, 130, 0.2);
+      backdrop-filter: blur(4px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.02);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .api-badge i {
+      color: #3f5e9c;
+      font-size: 1rem;
+    }
+
+    .api-badge:hover {
+      background: white;
+      border-color: #5b7bcb;
+      transform: translateY(-2px);
+    }
+
+    /* metric cards */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .metric-item {
+      background: rgba(255,255,255,0.5);
+      backdrop-filter: blur(6px);
+      border-radius: 1.8rem;
+      padding: 1.3rem 1.5rem;
+      border: 1px solid rgba(255,255,255,0.7);
+      box-shadow: 0 15px 25px -10px rgba(0,20,40,0.1);
+      transition: all 0.25s ease;
+      animation: cardFadeUp 0.6s backwards;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .metric-item:nth-child(1) { animation-delay: 0.1s; }
+    .metric-item:nth-child(2) { animation-delay: 0.2s; }
+    .metric-item:nth-child(3) { animation-delay: 0.3s; }
+    .metric-item:nth-child(4) { animation-delay: 0.4s; }
+
+    @keyframes cardFadeUp {
+      0% { opacity: 0; transform: translateY(24px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .metric-item:hover {
+      background: white;
+      border-color: #cbd5ff;
+      box-shadow: 0 24px 35px -14px #1e2f4d33;
+      transform: scale(1.02) translateY(-3px);
+    }
+
+    .metric-icon {
+      width: 3.2rem;
+      height: 3.2rem;
+      border-radius: 1.2rem;
+      background: linear-gradient(125deg, #eef3fc, #dde4f0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: #2c3f66;
+      box-shadow: inset 0 2px 5px rgba(255,255,255,0.8), 0 8px 12px -8px #121f3b;
+    }
+
+    .metric-content h3 {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #3c4c6b;
+      letter-spacing: 0.3px;
+    }
+
+    .metric-content .value {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #0a1a2f;
+      line-height: 1.2;
+    }
+
+    .trend {
+      font-size: 0.75rem;
+      background: #e0e9ff;
+      padding: 0.15rem 0.55rem;
+      border-radius: 30px;
+      margin-left: 0.5rem;
+      color: #23457a;
+    }
+
+    /* charts row */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .chart-card {
+      background: rgba(255,255,255,0.5);
+      backdrop-filter: blur(8px);
+      border-radius: 2rem;
+      padding: 1.4rem 1.5rem;
+      border: 1px solid rgba(255,255,255,0.7);
+      box-shadow: 0 20px 35px -12px rgba(20,30,60,0.12);
+      transition: transform 0.2s;
+    }
+
+    .chart-card:hover {
+      background: rgba(255,255,255,0.7);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.8rem;
+    }
+
+    .card-header h3 {
+      font-weight: 500;
+      color: #1f2e4a;
+      font-size: 1.1rem;
+    }
+
+    .card-header i {
+      color: #5f739b;
+      font-size: 1.2rem;
+      background: rgba(255,255,255,0.6);
+      padding: 0.3rem 0.6rem;
+      border-radius: 30px;
+      transition: 0.2s;
+    }
+
+    .card-header i:hover {
+      background: white;
+      color: #202f4b;
+    }
+
+    /* fake graph bars (animated) */
+    .graph-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.7rem;
+      height: 140px;
+      margin-top: 1rem;
+    }
+
+    .bar {
+      flex: 1;
+      background: linear-gradient(to top, #4e6a9e, #7997cf);
+      border-radius: 20px 20px 8px 8px;
+      height: calc(30% + 20px); /* will be overwritten by inline style, just fallback */
+      min-height: 18px;
+      transition: height 0.2s;
+      animation: barRise 1.2s ease-out forwards;
+      transform-origin: bottom;
+      box-shadow: 0 -6px 12px rgba(70, 110, 200, 0.2);
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    @keyframes barRise {
+      0% { transform: scaleY(0.2); opacity: 0.3; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+
+    /* pie / doughnut simulation */
+    .pie-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      margin-top: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .pie {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: conic-gradient(#4661a6 0% 40%, #819bcf 40% 70%, #b5c6f0 70% 90%, #dfe7fd 90% 100%);
+      border: 4px solid white;
+      box-shadow: 0 15px 25px -12px #0a1730;
+      transition: transform 0.3s;
+      animation: piePop 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    }
+
+    .pie:hover {
+      transform: scale(1.03) rotate(2deg);
+    }
+
+    @keyframes piePop {
+      0% { opacity: 0; transform: scale(0.5) rotate(-20deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+
+    .pie-labels {
+      list-style: none;
+    }
+
+    .pie-labels li {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      color: #1a2740;
+      padding: 0.2rem 0;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 20px;
+      background: #4661a6;
+    }
+
+    .dot.purple { background: #819bcf; }
+    .dot.lavender { background: #b5c6f0; }
+
+    /* API table / endpoints */
+    .table-wrapper {
+      background: rgba(255,255,255,0.3);
+      backdrop-filter: blur(6px);
+      border-radius: 2rem;
+      padding: 1rem 0.2rem 0.2rem 0.2rem;
+      border: 1px solid rgba(255,255,255,0.7);
+      overflow-x: auto;
+      transition: 0.2s;
+    }
+
+    .api-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .api-table th {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #263a5c;
+      padding: 1rem 1rem 0.7rem 1.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .api-table td {
+      padding: 0.9rem 1rem 0.9rem 1.5rem;
+      border-top: 1px solid rgba(100,120,160,0.15);
+      color: #162337;
+      font-weight: 450;
+    }
+
+    .api-table tr {
+      transition: background 0.15s;
+    }
+
+    .api-table tr:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .online {
+      color: #1b7b41;
+      background: #dff3e3;
+      padding: 0.2rem 0.8rem;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .offline {
+      background: #ffe8e8;
+      color: #b13e3e;
+      padding: 0.2rem 0.8rem;
+      border-radius: 40px;
+      font-size: 0.75rem;
+    }
+
+    /* bottom extra micro */
+    .insight-row {
+      margin-top: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .powered {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255,255,255,0.3);
+      padding: 0.3rem 1.3rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      color: #1d2b44;
+    }
+
+    .powered i {
+      animation: pulseGlow 2s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0% { opacity: 0.7; }
+      50% { opacity: 1; text-shadow: 0 0 5px #92abff; }
+      100% { opacity: 0.7; }
+    }
+
+    .live-tag {
+      background: #2845a4;
+      color: white;
+      padding: 0.2rem 1.2rem;
+      border-radius: 60px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      border: 1px solid white;
+    }
+
+    hr {
+      border: none;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(70,100,150,0.2), transparent);
+      margin: 1.2rem 0 0.8rem 0;
+    }
+
+    /* responsiveness */
+    @media (max-width: 950px) {
+      .metric-grid { grid-template-columns: repeat(2,1fr); }
+      .charts-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 550px) {
+      .dashboard { padding: 1.5rem; }
+      .metric-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <!-- header with api indicator -->
+    <div class="header-row">
+      <div class="logo-area">
+        <i class="fas fa-cloud-upload-alt logo-icon"></i>
+        <div class="logo-text">
+          <h1>API FORGE <span>v2.4.1</span></h1>
+        </div>
+      </div>
+      <div class="api-badge">
+        <i class="fas fa-plug"></i> 12 active endpoints · REST & GraphQL
+        <i class="fas fa-chevron-down" style="font-size: 0.7rem; opacity: 0.7;"></i>
+      </div>
+    </div>
+
+    <!-- 4 impressive metric cards with animations -->
+    <div class="metric-grid">
+      <div class="metric-item">
+        <div class="metric-icon"><i class="fas fa-bolt"></i></div>
+        <div class="metric-content">
+          <h3>Total requests</h3>
+          <div class="value">2.41M <span class="trend"><i class="fas fa-arrow-up"></i> 18%</span></div>
+        </div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-icon"><i class="fas fa-clock"></i></div>
+        <div class="metric-content">
+          <h3>Avg response</h3>
+          <div class="value">124 <span style="font-size: 1rem;">ms</span> <span class="trend"><i class="fas fa-arrow-down"></i> 7%</span></div>
+        </div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-icon"><i class="fas fa-shield-alt"></i></div>
+        <div class="metric-content">
+          <h3>Uptime</h3>
+          <div class="value">99.98<span style="font-size: 1rem;">%</span></div>
+        </div>
+      </div>
+      <div class="metric-item">
+        <div class="metric-icon"><i class="fas fa-database"></i></div>
+        <div class="metric-content">
+          <h3>Data transfer</h3>
+          <div class="value">438 <span style="font-size: 1rem;">GB</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- charts row: left (bar graph) + right (doughnut/pie)  -->
+    <div class="charts-row">
+      <!-- api traffic bars (animated) -->
+      <div class="chart-card">
+        <div class="card-header">
+          <h3><i class="far fa-chart-bar" style="margin-right: 0.3rem;"></i> API traffic (last week)</h3>
+          <i class="fas fa-ellipsis-h"></i>
+        </div>
+        <div class="graph-bars">
+          <div class="bar" style="height: 90px;"></div>
+          <div class="bar" style="height: 56px;"></div>
+          <div class="bar" style="height: 112px;"></div>
+          <div class="bar" style="height: 70px;"></div>
+          <div class="bar" style="height: 140px;"></div>
+          <div class="bar" style="height: 98px;"></div>
+          <div class="bar" style="height: 45px;"></div>
+          <div class="bar" style="height: 120px;"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 0.4rem; font-size: 0.75rem; color: #44587d; padding:0 0.2rem;">
+          <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span><span>MON</span>
+        </div>
+      </div>
+
+      <!-- right side pie chart simulation -->
+      <div class="chart-card">
+        <div class="card-header">
+          <h3><i class="fas fa-chart-pie" style="margin-right: 0.3rem;"></i> endpoint share</h3>
+          <i class="fas fa-sync-alt"></i>
+        </div>
+        <div class="pie-container">
+          <div class="pie"></div>
+          <ul class="pie-labels">
+            <li><span class="dot"></span> auth API 40%</li>
+            <li><span class="dot purple"></span> data API 30%</li>
+            <li><span class="dot lavender"></span> stream 20%</li>
+            <li><span style="background:#dfe7fd; width:10px;height:10px;border-radius:10px;"></span> other 10%</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- api endpoints table (modern / minimal) -->
+    <div class="table-wrapper">
+      <table class="api-table">
+        <thead>
+          <tr><th>endpoint</th><th>method</th><th>hits (24h)</th><th>status</th><th>latency</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code style="background:#eef2fa; padding:0.2rem 0.7rem; border-radius:20px;">/v1/users</code></td>
+            <td><span style="background:#d1defa; padding:0.2rem 1rem; border-radius:40px;">GET</span></td>
+            <td>1.24M</td>
+            <td><div class="status"><i class="fas fa-circle" style="color:#2ecc71; font-size: 0.6rem;"></i> <span class="online">online</span></div></td>
+            <td>96 ms</td>
+          </tr>
+          <tr>
+            <td><code style="background:#eef2fa; padding:0.2rem 0.7rem; border-radius:20px;">/v1/orders</code></td>
+            <td><span style="background:#fae1d1; padding:0.2rem 1rem; border-radius:40px;">POST</span></td>
+            <td>892K</td>
+            <td><div class="status"><i class="fas fa-circle" style="color:#2ecc71; font-size: 0.6rem;"></i> <span class="online">online</span></div></td>
+            <td>112 ms</td>
+          </tr>
+          <tr>
+            <td><code style="background:#eef2fa; padding:0.2rem 0.7rem; border-radius:20px;">/v1/auth/refresh</code></td>
+            <td><span style="background:#e1d5fa; padding:0.2rem 1rem; border-radius:40px;">POST</span></td>
+            <td>432K</td>
+            <td><div class="status"><i class="fas fa-circle" style="color:#f1c40f; font-size: 0.6rem;"></i> <span style="background:#fff0cf;color:#8f6800;">degraded</span></div></td>
+            <td>204 ms</td>
+          </tr>
+          <tr>
+            <td><code style="background:#eef2fa; padding:0.2rem 0.7rem; border-radius:20px;">/v1/analytics</code></td>
+            <td><span style="background:#d1defa; padding:0.2rem 1rem; border-radius:40px;">GET</span></td>
+            <td>121K</td>
+            <td><div class="status"><i class="fas fa-circle" style="color:#2ecc71;"></i> <span class="online">online</span></div></td>
+            <td>67 ms</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <!-- small extra: live api status + etc -->
+    <div class="insight-row">
+      <div class="powered">
+        <i class="fas fa-bolt" style="color:#2d4c9c;"></i> <span>API insights updated · 1min ago</span>
+      </div>
+      <div class="live-tag">
+        <i class="fas fa-wave-square"></i>  LIVE · 4.2k req/s
+      </div>
+    </div>
+    <hr>
+    <div style="display: flex; gap: 1.2rem; flex-wrap: wrap; justify-content: flex-end; opacity:0.75; font-size:0.8rem; color:#1a2847;">
+      <span><i class="far fa-heart" style="color:#6783c3;"></i> rate limit: 98%</span>
+      <span><i class="fas fa-server"></i> 8 active regions</span>
+      <span><i class="fas fa-lock-open"></i> SSL valid 30d</span>
+    </div>
+  </div>
+</body>
+</html>
